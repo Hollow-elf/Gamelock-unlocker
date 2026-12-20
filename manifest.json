@@ -1,0 +1,8 @@
+{
+  "name": "Unlock",
+  "short_name": "Unlock",
+  "start_url": "unlock.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head>
+<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unlock">
+<title>Unlock</title>
+<style>
+ body{font-family:sans-serif;max-width:400px;margin:2em auto;padding:0 1em}
+ input{font-size:1.4em;width:100%;padding:.4em;margin:.3em 0 1em;box-sizing:border-box}
+ #pin{font-size:3em;font-family:monospace;text-align:center;letter-spacing:.1em}
+</style></head><body>
+<label>Secret key</label><input id="key" autocapitalize="characters">
+<label>Her code</label><input id="ch" inputmode="numeric" maxlength="6" autofocus>
+<div id="pin">------</div>
+<script>
+const keyEl=document.getElementById('key'), chEl=document.getElementById('ch');
+try{ keyEl.value=localStorage.getItem('glkey')||''; }catch(e){}
+async function update(){
+  const key=keyEl.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const ch=chEl.value.replace(/\D/g,'');
+  try{ localStorage.setItem('glkey',keyEl.value); }catch(e){}
+  if(key.length<16||ch.length!==6){ pin.textContent='------'; return; }
+  const enc=new TextEncoder();
+  const k=await crypto.subtle.importKey('raw',enc.encode(key),
+    {name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const d=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode('gamelock:'+ch)));
+  const n=((d[0]&0x7f)<<24)|(d[1]<<16)|(d[2]<<8)|d[3];
+  pin.textContent=String(n%1000000).padStart(6,'0');
+}
+keyEl.oninput=update; chEl.oninput=update;
+</script></body></html>
